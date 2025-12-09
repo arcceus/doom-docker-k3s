@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: doom-vnc
+  labels:
+    app: doom
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: doom
+  template:
+    metadata:
+      labels:
+        app: doom
+    spec:
+      containers:
+      - name: doom
+        image: doom-vnc:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 6080
+          name: http
+        - containerPort: 5900
+          name: vnc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: doom-loadbalancer
+spec:
+  type: LoadBalancer
+  selector:
+    app: doom
+  ports:
+  - name: http
+    port: 80
+    targetPort: 6080
+    protocol: TCP
